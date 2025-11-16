@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/uta_gradient_background"
+    tools:context=".PurchaseSuccessActivity">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardSuccess"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="24dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="8dp"
+        app:cardBackgroundColor="@color/uta_white"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="32dp">
+
+            <!-- Home Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="🏠 Home"
+                android:textSize="14sp"
+                android:textColor="@color/uta_white"
+                app:backgroundTint="@color/uta_orange"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Success Icon -->
+            <TextView
+                android:id="@+id/tvSuccessIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="✓"
+                android:textSize="80sp"
+                android:textColor="@color/uta_orange"
+                android:textStyle="bold"
+                app:layout_constraintTop_toBottomOf="@id/btnHome"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Success Message -->
+            <TextView
+                android:id="@+id/tvSuccessMessage"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Purchase Successful!"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:textColor="@color/uta_blue"
+                android:gravity="center"
+                app:layout_constraintTop_toBottomOf="@id/tvSuccessIcon"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Item Name -->
+            <TextView
+                android:id="@+id/tvItemName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Item Name"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/uta_blue"
+                android:gravity="center"
+                app:layout_constraintTop_toBottomOf="@id/tvSuccessMessage"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Price -->
+            <TextView
+                android:id="@+id/tvItemPrice"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="$0.00"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="@color/uta_orange"
+                android:gravity="center"
+                app:layout_constraintTop_toBottomOf="@id/tvItemName"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Thank You Message -->
+            <TextView
+                android:id="@+id/tvThankYou"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:text="Thank you for your purchase!"
+                android:textSize="16sp"
+                android:textColor="@color/uta_gray_dark"
+                android:gravity="center"
+                app:layout_constraintTop_toBottomOf="@id/tvItemPrice"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Back to Marketplace Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBackToMarketplace"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:text="Back to Marketplace"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:padding="16dp"
+                android:textColor="@color/uta_white"
+                app:backgroundTint="@color/uta_orange"
+                app:layout_constraintTop_toBottomOf="@id/tvThankYou"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+

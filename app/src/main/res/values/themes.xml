@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- UTA Food Market Theme - UTA Brand Colors -->
+    <style name="Theme.UTAFoodMarket" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <!-- UTA Blue as primary color -->
+        <item name="colorPrimary">@color/uta_blue</item>
+        <item name="colorPrimaryDark">@color/uta_blue_dark</item>
+        <!-- UTA Orange as accent color -->
+        <item name="colorAccent">@color/uta_orange</item>
+        <!-- Background colors -->
+        <item name="android:colorBackground">@color/uta_white</item>
+        <item name="colorSurface">@color/uta_white</item>
+        <!-- Text colors -->
+        <item name="android:textColorPrimary">@color/uta_black</item>
+        <item name="android:textColorSecondary">@color/uta_gray_dark</item>
+    </style>
+</resources>

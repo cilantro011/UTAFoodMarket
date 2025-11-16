@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- UTA Brand Colors -->
+    <color name="uta_blue">#003D82</color>
+    <color name="uta_blue_dark">#002D5F</color>
+    <color name="uta_blue_light">#0055AA</color>
+    <color name="uta_orange">#F77F00</color>
+    <color name="uta_orange_dark">#D66A00</color>
+    <color name="uta_orange_light">#FF9933</color>
+    <color name="uta_white">#FFFFFF</color>
+    <color name="uta_black">#000000</color>
+    <color name="uta_gray_light">#F5F5F5</color>
+    <color name="uta_gray">#CCCCCC</color>
+    <color name="uta_gray_dark">#666666</color>
+    
+    <!-- Legacy colors for compatibility -->
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+</resources>
