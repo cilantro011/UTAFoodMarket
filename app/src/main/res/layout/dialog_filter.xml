@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@color/uta_white"
     android:padding="24dp">
 
     <!-- Category Label -->
@@ -11,9 +12,10 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Category"
-        android:textSize="16sp"
+        android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="@color/uta_blue"
+        android:textColor="@color/uta_blue_dark"
+        android:paddingBottom="4dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -22,9 +24,9 @@
     <android.widget.Spinner
         android:id="@+id/spinnerCategory"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="56dp"
         android:layout_marginTop="8dp"
-        android:minHeight="48dp"
+        android:background="@drawable/spinner_background"
         app:layout_constraintTop_toBottomOf="@id/tvCategoryLabel"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -36,9 +38,10 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:text="Price Range"
-        android:textSize="16sp"
+        android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="@color/uta_blue"
+        android:textColor="@color/uta_blue_dark"
+        android:paddingBottom="4dp"
         app:layout_constraintTop_toBottomOf="@id/spinnerCategory"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -52,6 +55,9 @@
         android:layout_marginEnd="8dp"
         android:hint="Min Price ($)"
         app:boxStrokeColor="@color/uta_orange"
+        app:boxStrokeWidth="2dp"
+        app:hintTextColor="@color/uta_blue_dark"
+        app:boxBackgroundColor="@color/uta_white"
         app:layout_constraintTop_toBottomOf="@id/tvPriceLabel"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/tilMaxPrice"
@@ -60,9 +66,11 @@
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etMinPrice"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:inputType="numberDecimal"
-            android:minHeight="48dp" />
+            android:textColor="@color/uta_blue_dark"
+            android:textSize="16sp"
+            android:backgroundTint="@color/uta_orange" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- Max Price -->
@@ -73,6 +81,9 @@
         android:layout_marginStart="8dp"
         android:hint="Max Price ($)"
         app:boxStrokeColor="@color/uta_orange"
+        app:boxStrokeWidth="2dp"
+        app:hintTextColor="@color/uta_blue_dark"
+        app:boxBackgroundColor="@color/uta_white"
         app:layout_constraintTop_toBottomOf="@id/tvPriceLabel"
         app:layout_constraintStart_toEndOf="@id/tilMinPrice"
         app:layout_constraintEnd_toEndOf="parent"
@@ -81,9 +92,11 @@
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etMaxPrice"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:inputType="numberDecimal"
-            android:minHeight="48dp" />
+            android:textColor="@color/uta_blue_dark"
+            android:textSize="16sp"
+            android:backgroundTint="@color/uta_orange" />
     </com.google.android.material.textfield.TextInputLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

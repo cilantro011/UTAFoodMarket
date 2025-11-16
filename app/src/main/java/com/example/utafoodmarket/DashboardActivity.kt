@@ -280,8 +280,8 @@ class DashboardActivity : AppCompatActivity() {
         
         // Setup category spinner
         val categories = listOf("All", Item.CATEGORY_FOOD, Item.CATEGORY_DRINKS, Item.CATEGORY_SNACKS, Item.CATEGORY_OTHER)
-        val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_item, categories)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        val adapter = android.widget.ArrayAdapter(this, R.layout.spinner_item, categories)
+        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item)
         spinnerCategory.adapter = adapter
         
         // Set current category selection
