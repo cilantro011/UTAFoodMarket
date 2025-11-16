@@ -15,7 +15,7 @@ class PurchaseSuccessActivity : AppCompatActivity() {
 
     private lateinit var tvItemName: TextView
     private lateinit var tvItemPrice: TextView
-    private lateinit var btnBackToMarketplace: MaterialButton
+    private lateinit var btnBackToHome: MaterialButton
     private lateinit var btnHome: MaterialButton
 
     private var studentEmail: String = ""
@@ -37,7 +37,7 @@ class PurchaseSuccessActivity : AppCompatActivity() {
         tvItemName.text = itemName
         tvItemPrice.text = String.format("$%.2f", itemPrice)
 
-        btnBackToMarketplace.setOnClickListener {
+        btnBackToHome.setOnClickListener {
             val intent = Intent(this, DashboardActivity::class.java).apply {
                 putExtra("STUDENT_EMAIL", studentEmail)
                 putExtra("STUDENT_NAME", studentName)
@@ -51,7 +51,7 @@ class PurchaseSuccessActivity : AppCompatActivity() {
     private fun initializeViews() {
         tvItemName = findViewById(R.id.tvItemName)
         tvItemPrice = findViewById(R.id.tvItemPrice)
-        btnBackToMarketplace = findViewById(R.id.btnBackToMarketplace)
+        btnBackToHome = findViewById(R.id.btnBackToMarketplace)
         btnHome = findViewById(R.id.btnHome)
 
         btnHome.setOnClickListener {

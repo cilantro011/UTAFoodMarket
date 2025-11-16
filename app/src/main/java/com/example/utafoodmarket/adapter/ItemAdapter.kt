@@ -64,7 +64,14 @@ class ItemAdapter(
             holder.tvExpiration.text = "Expires: N/A"
         }
         
-        holder.tvSeller.text = "Seller: ${item.sellerEmail}"
+        // Show buyer info if sold, otherwise show seller info
+        if (item.status == Item.STATUS_SOLD && !item.buyerEmail.isNullOrBlank()) {
+            holder.tvSeller.text = "Bought by: ${item.buyerEmail}"
+            holder.tvSeller.setTextColor(holder.itemView.context.getColor(R.color.uta_orange))
+        } else {
+            holder.tvSeller.text = "Seller: ${item.sellerEmail}"
+            holder.tvSeller.setTextColor(holder.itemView.context.getColor(R.color.uta_gray_dark))
+        }
         
         holder.itemView.setOnClickListener {
             onItemClick(item)

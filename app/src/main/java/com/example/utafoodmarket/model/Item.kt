@@ -13,7 +13,8 @@ data class Item(
     val expirationDate: String?,
     val createdAt: Long, // Timestamp in milliseconds
     val status: String, // 'available', 'sold', 'expired'
-    val imagePath: String? = null // Path to item image
+    val imagePath: String? = null, // Path to item image
+    val buyerEmail: String? = null // Email of the buyer (if sold)
 ) {
     companion object {
         const val STATUS_AVAILABLE = "available"

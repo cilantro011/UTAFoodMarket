@@ -110,13 +110,13 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
-            <!-- Back to Marketplace Button -->
+            <!-- Back to Home Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnBackToMarketplace"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
-                android:text="Back to Marketplace"
+                android:text="Go to Main Menu"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:padding="16dp"

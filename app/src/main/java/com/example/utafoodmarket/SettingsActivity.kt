@@ -55,9 +55,21 @@ class SettingsActivity : AppCompatActivity() {
 
     private val cameraLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         if (success && photoFile != null) {
-            val bitmap = BitmapFactory.decodeFile(photoFile!!.absolutePath)
-            ivProfilePicture.setImageBitmap(bitmap)
-            currentProfilePicturePath = photoFile!!.absolutePath
+            try {
+                val bitmap = BitmapFactory.decodeFile(photoFile!!.absolutePath)
+                if (bitmap != null) {
+                    // Save to internal storage to ensure persistence
+                    val savedPath = saveImageToInternalStorage(bitmap)
+                    if (savedPath != null) {
+                        ivProfilePicture.setImageBitmap(bitmap)
+                        currentProfilePicturePath = savedPath
+                    } else {
+                        Toast.makeText(this, "Error saving image", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this, "Error loading image", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -132,54 +144,87 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun loadProfile() {
         // Load name
-        etName.setText(studentName)
-        etEmail.setText(studentEmail)
+        if (studentName.isNotEmpty()) {
+            etName.setText(studentName)
+        }
+        if (studentEmail.isNotEmpty()) {
+            etEmail.setText(studentEmail)
+        }
         
         // Load profile picture
-        val profilePicturePath = dbHelper.getProfilePicturePath(studentEmail)
-        if (!profilePicturePath.isNullOrBlank()) {
-            val imageFile = File(profilePicturePath)
-            if (imageFile.exists()) {
-                val bitmap = BitmapFactory.decodeFile(profilePicturePath)
-                ivProfilePicture.setImageBitmap(bitmap)
-                currentProfilePicturePath = profilePicturePath
-            } else {
-                // Set default profile picture (initial)
+        if (studentEmail.isNotEmpty()) {
+            try {
+                val profilePicturePath = dbHelper.getProfilePicturePath(studentEmail)
+                if (!profilePicturePath.isNullOrBlank()) {
+                    val imageFile = File(profilePicturePath)
+                    if (imageFile.exists()) {
+                        val bitmap = BitmapFactory.decodeFile(profilePicturePath)
+                        if (bitmap != null) {
+                            ivProfilePicture.setImageBitmap(bitmap)
+                            currentProfilePicturePath = profilePicturePath
+                        } else {
+                            // Set default profile picture
+                            ivProfilePicture.setImageResource(android.R.drawable.ic_menu_gallery)
+                        }
+                    } else {
+                        // Set default profile picture
+                        ivProfilePicture.setImageResource(android.R.drawable.ic_menu_gallery)
+                    }
+                } else {
+                    // Set default profile picture
+                    ivProfilePicture.setImageResource(android.R.drawable.ic_menu_gallery)
+                }
+            } catch (e: Exception) {
+                // Set default profile picture on error
                 ivProfilePicture.setImageResource(android.R.drawable.ic_menu_gallery)
             }
         } else {
-            // Set default profile picture (initial)
-            val initial = studentName.take(1).uppercase()
-            // For now, just use a placeholder. You could create a circular text view
+            // Set default profile picture
             ivProfilePicture.setImageResource(android.R.drawable.ic_menu_gallery)
         }
     }
 
+    private var previousDarkMode: Boolean = false
+    
     private fun loadSettings() {
-        val isDarkMode = sharedPreferences.getBoolean("dark_mode", false)
+        previousDarkMode = sharedPreferences.getBoolean("dark_mode", false)
         val pushNotifications = sharedPreferences.getBoolean("push_notifications", true)
         val emailNotifications = sharedPreferences.getBoolean("email_notifications", true)
         
-        switchDarkMode.isChecked = isDarkMode
+        switchDarkMode.isChecked = previousDarkMode
         switchPushNotifications.isChecked = pushNotifications
         switchEmailNotifications.isChecked = emailNotifications
     }
 
     private fun saveSettings() {
         // Save profile name
-        val newName = etName.text.toString().trim()
-        if (newName.isNotEmpty() && newName != studentName) {
-            if (dbHelper.updateStudentName(studentEmail, newName)) {
-                studentName = newName
-                Toast.makeText(this, "Profile updated", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Error updating profile", Toast.LENGTH_SHORT).show()
+        if (studentEmail.isNotEmpty()) {
+            val newName = etName.text.toString().trim()
+            if (newName.isNotEmpty() && newName != studentName) {
+                try {
+                    if (dbHelper.updateStudentName(studentEmail, newName)) {
+                        studentName = newName
+                    } else {
+                        Toast.makeText(this, "Error updating profile name", Toast.LENGTH_SHORT).show()
+                        return
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(this, "Error updating profile name", Toast.LENGTH_SHORT).show()
+                    return
+                }
             }
-        }
 
-        // Save profile picture
-        if (currentProfilePicturePath != null) {
-            dbHelper.updateProfilePicture(studentEmail, currentProfilePicturePath)
+            // Save profile picture
+            if (currentProfilePicturePath != null) {
+                try {
+                    val success = dbHelper.updateProfilePicture(studentEmail, currentProfilePicturePath)
+                    if (!success) {
+                        Toast.makeText(this, "Error saving profile picture", Toast.LENGTH_SHORT).show()
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(this, "Error saving profile picture: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         // Save appearance settings
@@ -200,7 +245,15 @@ class SettingsActivity : AppCompatActivity() {
             .apply()
         
         Toast.makeText(this, "Settings saved", Toast.LENGTH_SHORT).show()
-        recreate() // Restart activity to apply theme
+        
+        // Reload profile to ensure it displays correctly after save
+        loadProfile()
+        
+        // Only recreate if theme changed to apply theme immediately
+        if (isDarkMode != previousDarkMode) {
+            previousDarkMode = isDarkMode
+            recreate() // Restart activity to apply theme
+        }
     }
 
     private fun showImageSourceDialog() {

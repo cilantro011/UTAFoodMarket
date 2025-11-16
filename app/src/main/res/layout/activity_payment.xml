@@ -205,7 +205,7 @@
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
                 android:inputType="numberPassword"
-                android:maxLength="4"
+                android:maxLength="3"
                 android:hint="123"
                 android:textColor="@color/uta_black"
                 android:textColorHint="@color/uta_gray_dark"

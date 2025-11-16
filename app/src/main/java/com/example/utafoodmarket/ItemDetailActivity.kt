@@ -27,6 +27,7 @@ class ItemDetailActivity : AppCompatActivity() {
     private lateinit var tvExpiration: TextView
     private lateinit var tvSeller: TextView
     private lateinit var btnBuy: MaterialButton
+    private lateinit var btnAddToCart: MaterialButton
     private lateinit var btnEdit: MaterialButton
     private lateinit var btnDelete: MaterialButton
     private lateinit var btnHome: MaterialButton
@@ -60,11 +61,13 @@ class ItemDetailActivity : AppCompatActivity() {
         tvExpiration = findViewById(R.id.tvExpiration)
         tvSeller = findViewById(R.id.tvSeller)
         btnBuy = findViewById(R.id.btnBuy)
+        btnAddToCart = findViewById(R.id.btnAddToCart)
         btnEdit = findViewById(R.id.btnEdit)
         btnDelete = findViewById(R.id.btnDelete)
         btnHome = findViewById(R.id.btnHome)
 
         btnBuy.setOnClickListener { buyItem() }
+        btnAddToCart.setOnClickListener { addToCart() }
         btnEdit.setOnClickListener { editItem() }
         btnDelete.setOnClickListener { deleteItem() }
         btnHome.setOnClickListener {
@@ -117,13 +120,34 @@ class ItemDetailActivity : AppCompatActivity() {
         tvExpiration.text = "Expires: ${item.expirationDate ?: "N/A"}"
         tvSeller.text = "Seller: ${item.sellerEmail}"
 
-        // Show/hide buttons based on ownership
+        // Show/hide buttons based on ownership and item status
+        val isSold = item.status == com.example.utafoodmarket.model.Item.STATUS_SOLD
+        
         if (isOwner) {
             btnBuy.visibility = android.view.View.GONE
-            btnEdit.visibility = android.view.View.VISIBLE
-            btnDelete.visibility = android.view.View.VISIBLE
+            btnAddToCart.visibility = android.view.View.GONE
+            // Disable edit/delete if item is sold
+            if (isSold) {
+                btnEdit.visibility = android.view.View.GONE
+                btnDelete.visibility = android.view.View.GONE
+                // Show buyer info if sold
+                if (!item.buyerEmail.isNullOrBlank()) {
+                    tvSeller.text = "Bought by: ${item.buyerEmail}"
+                    tvSeller.setTextColor(getColor(R.color.uta_orange))
+                }
+            } else {
+                btnEdit.visibility = android.view.View.VISIBLE
+                btnDelete.visibility = android.view.View.VISIBLE
+            }
         } else {
-            btnBuy.visibility = android.view.View.VISIBLE
+            // For items from others, show Buy and Add to Cart buttons (only if not sold)
+            if (isSold) {
+                btnBuy.visibility = android.view.View.GONE
+                btnAddToCart.visibility = android.view.View.GONE
+            } else {
+                btnBuy.visibility = android.view.View.VISIBLE
+                btnAddToCart.visibility = android.view.View.VISIBLE
+            }
             btnEdit.visibility = android.view.View.GONE
             btnDelete.visibility = android.view.View.GONE
         }
@@ -165,6 +189,11 @@ class ItemDetailActivity : AppCompatActivity() {
 
     private fun editItem() {
         val item = dbHelper.getItemById(itemId)
+        if (item?.status == com.example.utafoodmarket.model.Item.STATUS_SOLD) {
+            Toast.makeText(this, "Cannot edit item that has been sold", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
         val intent = Intent(this, AddItemActivity::class.java).apply {
             putExtra("ITEM_ID", itemId)
             putExtra("STUDENT_EMAIL", studentEmail)
@@ -174,6 +203,12 @@ class ItemDetailActivity : AppCompatActivity() {
     }
 
     private fun deleteItem() {
+        val item = dbHelper.getItemById(itemId)
+        if (item?.status == com.example.utafoodmarket.model.Item.STATUS_SOLD) {
+            Toast.makeText(this, "Cannot delete item that has been sold", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
         AlertDialog.Builder(this)
             .setTitle("Delete Item")
             .setMessage("Are you sure you want to delete this item?")
@@ -187,6 +222,30 @@ class ItemDetailActivity : AppCompatActivity() {
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+    
+    private fun addToCart() {
+        val item = dbHelper.getItemById(itemId) ?: run {
+            Toast.makeText(this, "Item not found", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        if (item.status == com.example.utafoodmarket.model.Item.STATUS_SOLD) {
+            Toast.makeText(this, "This item has already been sold", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        // Check if item is already in cart
+        if (dbHelper.isItemInCart(studentEmail, item.id)) {
+            Toast.makeText(this, "Item already in cart", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        if (dbHelper.addToCart(studentEmail, item.id, 1)) {
+            Toast.makeText(this, "${item.name} added to cart", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "Failed to add item to cart", Toast.LENGTH_SHORT).show()
+        }
     }
 }
 

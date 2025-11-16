@@ -23,22 +23,21 @@ import java.io.File
 /**
  * DashboardActivity
  * 
- * Home page displaying items in a grid layout with search, filters, and dark/light mode toggle.
+ * Home page displaying items in a grid layout with search and filters.
  */
 class DashboardActivity : AppCompatActivity() {
 
     // UI Components
     private lateinit var tvProfileInitial: TextView
-    private lateinit var tvLocation: TextView
-    private lateinit var btnThemeToggle: MaterialButton
+    private lateinit var btnYourListings: MaterialButton
     private lateinit var btnSettings: MaterialButton
-    private lateinit var tvPromoBanner: TextView
     private lateinit var etSearch: TextInputEditText
-    private lateinit var btnFilter: MaterialButton
     private lateinit var rvCategories: RecyclerView
     private lateinit var rvItems: RecyclerView
     private lateinit var tvEmptyState: TextView
     private lateinit var fabAddItem: FloatingActionButton
+    private lateinit var fabCart: FloatingActionButton
+    private lateinit var tvCartBadge: TextView
     
     // Adapters
     private lateinit var homeItemAdapter: HomeItemAdapter
@@ -85,9 +84,6 @@ class DashboardActivity : AppCompatActivity() {
         // Setup search
         setupSearch()
 
-        // Setup theme toggle
-        setupThemeToggle()
-
         // Load items
         loadItems()
     }
@@ -96,22 +92,27 @@ class DashboardActivity : AppCompatActivity() {
         super.onResume()
         // Reload items when returning to this activity
         loadItems()
-        // Update theme button
-        updateThemeButton()
+        // Update cart badge
+        updateCartBadge()
     }
 
     private fun initializeViews() {
         tvProfileInitial = findViewById(R.id.tvProfileInitial)
-        tvLocation = findViewById(R.id.tvLocation)
-        btnThemeToggle = findViewById(R.id.btnThemeToggle)
+        btnYourListings = findViewById(R.id.btnYourListings)
         btnSettings = findViewById(R.id.btnSettings)
-        tvPromoBanner = findViewById(R.id.tvPromoBanner)
+        val btnFilter = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnFilter)
         etSearch = findViewById(R.id.etSearch)
-        btnFilter = findViewById(R.id.btnFilter)
+        
+        // Setup filter button
+        btnFilter.setOnClickListener {
+            showFilterDialog()
+        }
         rvCategories = findViewById(R.id.rvCategories)
         rvItems = findViewById(R.id.rvItems)
         tvEmptyState = findViewById(R.id.tvEmptyState)
         fabAddItem = findViewById(R.id.fabAddItem)
+        fabCart = findViewById(R.id.fabCart)
+        tvCartBadge = findViewById(R.id.tvCartBadge)
 
         // Set profile initial
         tvProfileInitial.text = studentName.take(1).uppercase()
@@ -125,9 +126,14 @@ class DashboardActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        // Setup filter button - opens filter dialog
-        btnFilter.setOnClickListener {
-            showFilterDialog()
+
+        // Setup Your Listings button
+        btnYourListings.setOnClickListener {
+            val intent = Intent(this, MyItemsActivity::class.java).apply {
+                putExtra("STUDENT_EMAIL", studentEmail)
+                putExtra("STUDENT_NAME", studentName)
+            }
+            startActivity(intent)
         }
 
         // Setup settings button
@@ -138,6 +144,18 @@ class DashboardActivity : AppCompatActivity() {
             }
             startActivity(intent)
         }
+
+        // Setup cart button
+        fabCart.setOnClickListener {
+            val intent = Intent(this, CartActivity::class.java).apply {
+                putExtra("STUDENT_EMAIL", studentEmail)
+                putExtra("STUDENT_NAME", studentName)
+            }
+            startActivity(intent)
+        }
+
+        // Update cart badge
+        updateCartBadge()
     }
 
     private fun setupRecyclerViews() {
@@ -162,13 +180,18 @@ class DashboardActivity : AppCompatActivity() {
                 startActivity(intent)
             },
             onAddToCartClick = { item ->
-                // Navigate to item detail (same as click)
-                val intent = Intent(this, ItemDetailActivity::class.java).apply {
-                    putExtra("ITEM_ID", item.id)
-                    putExtra("STUDENT_EMAIL", studentEmail)
-                    putExtra("STUDENT_NAME", studentName)
+                // Check if item is already in cart
+                if (dbHelper.isItemInCart(studentEmail, item.id)) {
+                    Toast.makeText(this, "Item already in cart", Toast.LENGTH_SHORT).show()
+                } else {
+                    // Add item to cart
+                    if (dbHelper.addToCart(studentEmail, item.id, 1)) {
+                        Toast.makeText(this, "${item.name} added to cart", Toast.LENGTH_SHORT).show()
+                        updateCartBadge()
+                    } else {
+                        Toast.makeText(this, "Failed to add item to cart", Toast.LENGTH_SHORT).show()
+                    }
                 }
-                startActivity(intent)
             }
         )
         rvItems.layoutManager = GridLayoutManager(this, 2)
@@ -186,35 +209,6 @@ class DashboardActivity : AppCompatActivity() {
         })
     }
 
-    private fun setupThemeToggle() {
-        updateThemeButton()
-        btnThemeToggle.setOnClickListener {
-            toggleTheme()
-        }
-    }
-
-    private fun updateThemeButton() {
-        val isDarkMode = sharedPreferences.getBoolean("dark_mode", false)
-        btnThemeToggle.text = if (isDarkMode) "☀️" else "🌙"
-    }
-
-    private fun toggleTheme() {
-        val isDarkMode = sharedPreferences.getBoolean("dark_mode", false)
-        val newDarkMode = !isDarkMode
-        
-        // Save preference immediately
-        sharedPreferences.edit().putBoolean("dark_mode", newDarkMode).commit()
-        
-        // Apply theme immediately - this affects all activities
-        if (newDarkMode) {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-        } else {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-        }
-        
-        // Recreate activity to apply theme changes immediately
-        recreate()
-    }
 
     private fun applyTheme() {
         val isDarkMode = sharedPreferences.getBoolean("dark_mode", false)
@@ -261,6 +255,16 @@ class DashboardActivity : AppCompatActivity() {
 
     private fun isItemExpiringSoon(item: Item): Boolean {
         return !item.expirationDate.isNullOrBlank()
+    }
+
+    private fun updateCartBadge() {
+        val cartCount = dbHelper.getCartCount(studentEmail)
+        if (cartCount > 0) {
+            tvCartBadge.text = if (cartCount > 99) "99+" else cartCount.toString()
+            tvCartBadge.visibility = TextView.VISIBLE
+        } else {
+            tvCartBadge.visibility = TextView.GONE
+        }
     }
     
     private fun showFilterDialog() {

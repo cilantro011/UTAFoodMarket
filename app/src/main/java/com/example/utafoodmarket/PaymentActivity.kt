@@ -34,6 +34,7 @@ class PaymentActivity : AppCompatActivity() {
     private var itemName: String = ""
     private var studentEmail: String = ""
     private var studentName: String = ""
+    private var isCartCheckout: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,12 +46,14 @@ class PaymentActivity : AppCompatActivity() {
         itemName = intent.getStringExtra("ITEM_NAME") ?: ""
         studentEmail = intent.getStringExtra("STUDENT_EMAIL") ?: ""
         studentName = intent.getStringExtra("STUDENT_NAME") ?: "Student"
+        isCartCheckout = intent.getBooleanExtra("IS_CART_CHECKOUT", false)
 
         dbHelper = UTADatabaseHelper(this)
 
         initializeViews()
         setupCardNumberFormatter()
         setupExpiryFormatter()
+        setupCVVInput()
         loadItemSummary()
     }
 
@@ -113,6 +116,15 @@ class PaymentActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 val text = s.toString().replace("/", "")
+                // Limit to 4 digits (MMYY)
+                if (text.length > 4) {
+                    val limited = text.substring(0, 4)
+                    val formatted = "${limited.substring(0, 2)}/${limited.substring(2)}"
+                    etExpiry.setText(formatted)
+                    etExpiry.setSelection(formatted.length)
+                    return
+                }
+                
                 if (text.length == 2 && !s.toString().contains("/")) {
                     val formatted = "$text/"
                     etExpiry.setText(formatted)
@@ -121,6 +133,20 @@ class PaymentActivity : AppCompatActivity() {
                     val formatted = "${text.substring(0, 2)}/${text.substring(2)}"
                     etExpiry.setText(formatted)
                     etExpiry.setSelection(formatted.length)
+                }
+            }
+        })
+    }
+    
+    private fun setupCVVInput() {
+        etCVV.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                // Limit CVV to 3 digits only
+                if (s != null && s.length > 3) {
+                    etCVV.setText(s.toString().substring(0, 3))
+                    etCVV.setSelection(3)
                 }
             }
         })
@@ -138,13 +164,30 @@ class PaymentActivity : AppCompatActivity() {
             return
         }
 
+        // Validate expiry date format and validity
         if (expiry.length != 5 || !expiry.matches(Regex("\\d{2}/\\d{2}"))) {
             Toast.makeText(this, "Please enter a valid expiry date (MM/YY)", Toast.LENGTH_SHORT).show()
             return
         }
+        
+        // Validate month (01-12) and year
+        val parts = expiry.split("/")
+        val month = parts[0].toIntOrNull()
+        val year = parts[1].toIntOrNull()
+        
+        if (month == null || month < 1 || month > 12) {
+            Toast.makeText(this, "Please enter a valid month (01-12)", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        if (year == null) {
+            Toast.makeText(this, "Please enter a valid year", Toast.LENGTH_SHORT).show()
+            return
+        }
 
-        if (cvv.length < 3 || cvv.length > 4) {
-            Toast.makeText(this, "Please enter a valid CVV", Toast.LENGTH_SHORT).show()
+        // CVV must be exactly 3 digits
+        if (cvv.length != 3 || !cvv.matches(Regex("\\d{3}"))) {
+            Toast.makeText(this, "Please enter a valid 3-digit CVV", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -153,19 +196,46 @@ class PaymentActivity : AppCompatActivity() {
             return
         }
 
-        // Mark item as sold
-        if (dbHelper.markItemAsSold(itemId)) {
-            // Navigate to purchase success screen
-            val intent = Intent(this, PurchaseSuccessActivity::class.java).apply {
-                putExtra("ITEM_NAME", itemName)
-                putExtra("ITEM_PRICE", itemPrice)
-                putExtra("STUDENT_EMAIL", studentEmail)
-                putExtra("STUDENT_NAME", studentName)
+        // Handle cart checkout or single item purchase
+        if (isCartCheckout) {
+            // Mark all cart items as sold and clear cart
+            val cartItems = dbHelper.getCartItems(studentEmail)
+            var allMarked = true
+            for (item in cartItems) {
+                if (!dbHelper.markItemAsSold(item.id, studentEmail)) {
+                    allMarked = false
+                }
             }
-            startActivity(intent)
-            finish()
+            
+            if (allMarked && cartItems.isNotEmpty()) {
+                dbHelper.clearCart(studentEmail)
+                // Navigate to purchase success screen
+                val intent = Intent(this, PurchaseSuccessActivity::class.java).apply {
+                    putExtra("ITEM_NAME", itemName)
+                    putExtra("ITEM_PRICE", itemPrice)
+                    putExtra("STUDENT_EMAIL", studentEmail)
+                    putExtra("STUDENT_NAME", studentName)
+                }
+                startActivity(intent)
+                finish()
+            } else {
+                Toast.makeText(this, "Error processing payment", Toast.LENGTH_SHORT).show()
+            }
         } else {
-            Toast.makeText(this, "Error processing payment", Toast.LENGTH_SHORT).show()
+            // Single item purchase
+            if (dbHelper.markItemAsSold(itemId, studentEmail)) {
+                // Navigate to purchase success screen
+                val intent = Intent(this, PurchaseSuccessActivity::class.java).apply {
+                    putExtra("ITEM_NAME", itemName)
+                    putExtra("ITEM_PRICE", itemPrice)
+                    putExtra("STUDENT_EMAIL", studentEmail)
+                    putExtra("STUDENT_NAME", studentName)
+                }
+                startActivity(intent)
+                finish()
+            } else {
+                Toast.makeText(this, "Error processing payment", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }

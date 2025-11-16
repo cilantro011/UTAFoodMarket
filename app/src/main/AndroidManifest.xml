@@ -59,21 +59,13 @@
             android:theme="@style/Theme.UTAFoodMarket"
             android:parentActivityName=".LoginActivity" />
 
-        <!-- MarketplaceActivity -->
-        <activity
-            android:name=".MarketplaceActivity"
-            android:exported="false"
-            android:label="Marketplace"
-            android:theme="@style/Theme.UTAFoodMarket"
-            android:parentActivityName=".DashboardActivity" />
-
         <!-- AddItemActivity -->
         <activity
             android:name=".AddItemActivity"
             android:exported="false"
             android:label="Add Item"
             android:theme="@style/Theme.UTAFoodMarket"
-            android:parentActivityName=".MarketplaceActivity" />
+            android:parentActivityName=".DashboardActivity" />
 
         <!-- ItemDetailActivity -->
         <activity
@@ -81,7 +73,7 @@
             android:exported="false"
             android:label="Item Details"
             android:theme="@style/Theme.UTAFoodMarket"
-            android:parentActivityName=".MarketplaceActivity" />
+            android:parentActivityName=".DashboardActivity" />
 
         <!-- MyItemsActivity -->
         <activity
@@ -89,7 +81,7 @@
             android:exported="false"
             android:label="My Items"
             android:theme="@style/Theme.UTAFoodMarket"
-            android:parentActivityName=".MarketplaceActivity" />
+            android:parentActivityName=".DashboardActivity" />
 
         <!-- NeedsProgramActivity -->
         <activity
@@ -105,7 +97,7 @@
             android:exported="false"
             android:label="Settings"
             android:theme="@style/Theme.UTAFoodMarket"
-            android:parentActivityName=".MarketplaceActivity" />
+            android:parentActivityName=".DashboardActivity" />
 
         <!-- PaymentActivity -->
         <activity
@@ -121,7 +113,15 @@
             android:exported="false"
             android:label="Purchase Success"
             android:theme="@style/Theme.UTAFoodMarket"
-            android:parentActivityName=".PaymentActivity" />
+            android:parentActivityName=".DashboardActivity" />
+
+        <!-- CartActivity -->
+        <activity
+            android:name=".CartActivity"
+            android:exported="false"
+            android:label="Shopping Cart"
+            android:theme="@style/Theme.UTAFoodMarket"
+            android:parentActivityName=".DashboardActivity" />
     </application>
 
 </manifest>
